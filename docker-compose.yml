@@ -1,0 +1,19 @@
+# Example deploy for the CCO image. Copy .env.example to .env and adjust the paths.
+# CCO is HOME-anchored: it reads $HOME/.claude and resolves each project by its ABSOLUTE
+# repoDir. So HOME inside the container must equal the mounted path, and project roots
+# must be mounted at the SAME absolute path they have on the host.
+services:
+  app:
+    image: ghcr.io/marcelofmatos/claude-code-organizer:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      - HOME=${CLAUDE_HOME:-/home/youruser}
+      - CCO_PORT=3847
+    ports:
+      - "3847:3847"
+    volumes:
+      - ${CLAUDE_HOME:-/home/youruser}/.claude:${CLAUDE_HOME:-/home/youruser}/.claude:rw
+      - ${CLAUDE_HOME:-/home/youruser}/.claude.json:${CLAUDE_HOME:-/home/youruser}/.claude.json:rw
+      # Mount each project root at its real absolute path (repeat as needed):
+      - ${SRC_DIR:-/home/youruser/src}:${SRC_DIR:-/home/youruser/src}:rw
